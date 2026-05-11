@@ -88,18 +88,21 @@ void mesh_draw(app_t* app, mesh_t* mesh, float distance)
         vector3_t v2 = mesh->transformed_vertices[face->v2];
         vector3_t v3 = mesh->transformed_vertices[face->v3];
         
-        /* Simple orthographic projection for now */
-        float scale = distance / (distance + v1.z);
-        float x1 = app->width / 2 + v1.x * scale;
-        float y1 = app->height / 2 - v1.y * scale;
+        /* Perspective projection with clipping */
+        float z1 = v1.z > 10.0f ? v1.z : 10.0f;  /* Clamp to avoid division issues */
+        float scale1 = distance / z1;
+        float x1 = app->width / 2 + v1.x * scale1;
+        float y1 = app->height / 2 - v1.y * scale1;
         
-        scale = distance / (distance + v2.z);
-        float x2 = app->width / 2 + v2.x * scale;
-        float y2 = app->height / 2 - v2.y * scale;
+        float z2 = v2.z > 10.0f ? v2.z : 10.0f;
+        float scale2 = distance / z2;
+        float x2 = app->width / 2 + v2.x * scale2;
+        float y2 = app->height / 2 - v2.y * scale2;
         
-        scale = distance / (distance + v3.z);
-        float x3 = app->width / 2 + v3.x * scale;
-        float y3 = app->height / 2 - v3.y * scale;
+        float z3 = v3.z > 10.0f ? v3.z : 10.0f;
+        float scale3 = distance / z3;
+        float x3 = app->width / 2 + v3.x * scale3;
+        float y3 = app->height / 2 - v3.y * scale3;
         
         /* Draw triangle edges */
         draw_line(app, x1, y1, x2, y2, face->color);

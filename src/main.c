@@ -20,12 +20,15 @@ void app_draw(app_t* app)
     rotation_y += 0.015f;
     rotation_z += 0.008f;
     
-    /* Build transformation matrix */
+    /* Build transformation matrix: translate away from camera, then rotate */
+    matrix4_t translation = matrix_translation(0.0f, 0.0f, 500.0f);
     matrix4_t rotation_matrix_x = matrix_rotation_x(rotation_x);
     matrix4_t rotation_matrix_y = matrix_rotation_y(rotation_y);
     matrix4_t rotation_matrix_z = matrix_rotation_z(rotation_z);
     
-    matrix4_t combined = matrix_multiply(rotation_matrix_z, matrix_multiply(rotation_matrix_y, rotation_matrix_x));
+    /* First apply rotations, then translate away from camera */
+    matrix4_t rotation = matrix_multiply(rotation_matrix_z, matrix_multiply(rotation_matrix_y, rotation_matrix_x));
+    matrix4_t combined = matrix_multiply(translation, rotation);
     
     /* Transform and draw cube */
     mesh_transform(&cube, combined);
